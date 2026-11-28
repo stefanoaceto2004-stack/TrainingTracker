@@ -101,9 +101,10 @@ const ic=n=>{const e=h('span',{class:'ic'});e.innerHTML='<svg viewBox="0 0 24 24
 const ib=(n,f,x)=>h('button',{class:'b ib'+(x||''),'aria-label':n,onclick:f},ic(n));
 const openSettings=()=>{V.setBack=V.tab;go('set')};
 const settingsBtn=()=>ib('set',openSettings);
-const timer=()=>{const k=T.r?0:T.a?1:2,off=c=>c?{disabled:''}:{};
-return h('div',{class:'c'},h('div',{class:'r pad'},h('b',{id:'tm',style:'font-size:32px;color:'+(T.r?'var(--ac)':'inherit')},tf(tv())),h('span',{class:'p'+(k==0?' a':'')},['In corso','In pausa','Fermo'][k])),
-h('div',{class:'r pad'},h('button',{class:'b sp'+(T.r?'':' a'),...off(T.r),onclick:()=>{if(!T.r){T.r=1;T.t=Date.now();try{navigator.vibrate(20)}catch(e){}R()}}},T.r?'Avviato':T.a?'Riprendi':'Avvia'),h('button',{class:'b sp',...off(!T.r),onclick:()=>{if(T.r){T.a+=Date.now()-T.t;T.r=0;R()}}},'Pausa'),h('button',{class:'b sp',...off(!T.r&&!T.a),onclick:()=>{T.r=0;T.a=0;R()}},'Stop')))};
+const timer=()=>{const off=c=>c?{disabled:''}:{};
+return h('div',{class:'c'},h('div',{class:'r pad'},h('b',{id:'tm',style:'flex:1;font-size:32px;color:'+(T.r?'var(--ac)':'inherit')},tf(tv())),
+h('button',{class:'b s'+(T.r?'':' a'),style:'min-width:88px',onclick:()=>{if(!T.r){T.r=1;T.t=Date.now();try{navigator.vibrate(20)}catch(e){}}else{T.a+=Date.now()-T.t;T.r=0}R()}},T.r?'Pausa':'Avvia'),
+h('button',{class:'b s',...off(!T.r&&!T.a),onclick:()=>{T.r=0;T.a=0;R()}},'Stop')))};
 const pl=(s,c)=>[s==prv(c)&&h('span',{class:'p a'},'Previsto'),h('span',{class:'p'},st(s))];
 function pnl(e,arr,i,af){
 const opt=(t,items,val,cb)=>wheel(t,[{items,val}],v=>{cb(v[0]);af()});
