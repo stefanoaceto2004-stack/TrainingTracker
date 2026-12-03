@@ -84,6 +84,7 @@ main>.r,main>.b{flex:0 0 100%}
 
 /* Desktop layout overhaul - exclusively >=1024px */
 @media(min-width:1024px){
+  .hd>.ib[aria-label="set"]{display:none!important}
   main{display:grid;grid-template-columns:minmax(320px, .82fr) minmax(500px,1.35fr);grid-auto-flow:row;align-content:start;align-items:start;gap:16px 18px}
   main>.hd{grid-column:1/-1}
   main>.c{min-width:0;width:100%;margin:0;flex:none}
@@ -97,7 +98,8 @@ main>.r,main>.b{flex:0 0 100%}
   .homeLeft>.c,.homeRight>.c{width:100%;min-width:0;margin:0;flex:none}
   .timerCard #tm{font-size:clamp(22px,2.1vw,34px)!important}
   .weeklyCard .row{padding:9px 0}
-  /* Schede: three-column grid; creation card is first in source order and stays top-left */
+  /* Schede: cards open on click; creation card is first in source order and stays top-left */
+  main:has(.newcard)>.planCard:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
   main:has(.newcard){grid-template-columns:repeat(3,minmax(240px,1fr))}
   main:has(.newcard)>.hd{grid-column:1/-1}
   main:has(.newcard)>.newcard{grid-column:1;grid-row:2;height:auto;min-height:0;align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center}
@@ -298,10 +300,10 @@ const createPlan=()=>{const n={id:uid(),name:'Nuova scheda',active:!S.plans.leng
 return h('main',{},hd('Schede',S.plans.length+(S.plans.length==1?' scheda':' schede'),null,settingsBtn()),
 h('button',{class:'c newcard', 'aria-label':'Crea nuova scheda',onclick:createPlan},ic('plus')),
 !S.plans.length&&h('div',{class:'c'},h('div',{class:'mu pad'},'Nessuna scheda. Creane una, aggiungi allenamenti ed esercizi.')),
-[...S.plans].reverse().map(p=>h('div',{class:'c'},h('div',{class:'r pad',style:'padding-bottom:2px'},h('h2',{class:'sp'},p.name),p.active&&h('span',{class:'p a'},'Attiva')),h('div',{class:'mu'},p.workouts.length+' allenamenti'),
-h('div',{class:'r pad',style:'flex-wrap:wrap'},h('button',{class:'b s',onclick:()=>{V.plan=p.id;R()}},'Apri'),!p.active&&h('button',{class:'b s',onclick:()=>{S.plans.forEach(q=>q.active=q==p);ens();af()}},'Attiva'),
-h('button',{class:'b s',onclick:()=>{const d=JSON.parse(JSON.stringify(p));d.id=uid();d.name+=' (copia)';d.active=false;d.workouts.forEach(w=>{w.id=uid();w.exercises.forEach(e=>e.id=uid())});S.plans.push(d);af()}},'Duplica'),
-h('button',{class:'b s',onclick:()=>ask('Spostare la scheda nel cestino? Potrai recuperarla per 30 giorni.',()=>{trash('plan',p,p.name);S.plans=S.plans.filter(q=>q!=p);af()})},'Elimina')))))}
+[...S.plans].reverse().map(p=>h('div',{class:'c planCard',role:'button',tabindex:'0','aria-label':'Apri la scheda '+p.name,onclick:()=>{V.plan=p.id;R()},onkeydown:e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();V.plan=p.id;R()}}},h('div',{class:'r pad',style:'padding-bottom:2px'},h('h2',{class:'sp'},p.name),p.active&&h('span',{class:'p a'},'Attiva')),h('div',{class:'mu'},p.workouts.length+' allenamenti'),
+h('div',{class:'r pad',style:'flex-wrap:wrap'},!p.active&&h('button',{class:'b s',onclick:e=>{e.stopPropagation();S.plans.forEach(q=>q.active=q==p);ens();af()}},'Attiva'),
+h('button',{class:'b s',onclick:e=>{e.stopPropagation();const d=JSON.parse(JSON.stringify(p));d.id=uid();d.name+=' (copia)';d.active=false;d.workouts.forEach(w=>{w.id=uid();w.exercises.forEach(e=>e.id=uid())});S.plans.push(d);af()}},'Duplica'),
+h('button',{class:'b s',onclick:e=>{e.stopPropagation();ask('Spostare la scheda nel cestino? Potrai recuperarla per 30 giorni.',()=>{trash('plan',p,p.name);S.plans=S.plans.filter(q=>q!=p);af()})}},'Elimina')))))}
 function sto(){const sRow=(c,s)=>{
 const editing=V.histEdit===s.id,expanded=!!V.ex[s.id];
 const beginEdit=()=>{V.histSnapshot=V.histSnapshot||{};V.histSnapshot[s.id]={date:s.date,ex:JSON.parse(JSON.stringify(s.ex))};V.histEdit=s.id;V.ex[s.id]=true;R()};
