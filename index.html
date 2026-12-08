@@ -169,13 +169,35 @@ let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{db.transaction('k
 const trash=(type,obj,label,loc=null)=>{S.trash=S.trash||[];S.trash.push({id:uid(),type,label,deletedAt:Date.now(),data:JSON.parse(JSON.stringify(obj)),loc:loc?JSON.parse(JSON.stringify(loc)):null});};const purgeTrash=()=>{const kept=[];(S.trash||[]).filter(x=>Date.now()-x.deletedAt<30*86400000).forEach(x=>{if(x.type==='plan'||x.type==='session')kept.push(x);else if(x.type==='cycle'&&x.data?.sessions){x.data.sessions.forEach(ss=>kept.push({id:uid(),type:'session',label:x.data.title+' — '+ss.name,deletedAt:x.deletedAt,data:ss,loc:{cycleId:x.data.id,planId:x.data.planId,title:x.data.title}}));}});S.trash=kept};
 
 // dominio
-const act=()=>S.plans.find(p=>p.active),cur=()=>{const p=act();return p&&S.cycles.find(c=>c.planId==p.id)},prv=c=>c.sessions.find(s=>!s.closed);
+const act=()=>S.plans.find(p=>p.active),
+cur=()=>{
+ const p=act();
+ return p&&(S.cycles.find(c=>c.id===p.activeCycleId&&c.planId===p.id)||S.cycles.find(c=>c.planId===p.id));
+},
+prv=c=>c.sessions.find(s=>!s.closed);
 const mk=e=>Array.from({length:e.n},(_,i)=>({t:e.method=='top'?(i?'back':'top'):'lin',kg:null,reps:null}));
 const rs=e=>{const o=e.sets;e.sets=mk(e).map((s,i)=>({...s,...(o[i]?(Object.prototype.hasOwnProperty.call(o[i],'kg')?{kg:o[i].kg}:{}):{kg:null}),reps:o[i]?o[i].reps:null}))};
 const cpy=e=>({id:uid(),name:e.name,group:e.group,load:e.load,method:e.method,pct:e.pct,n:e.n,done:false,skip:false,sets:mk(e)});
 const NE=()=>({id:uid(),name:'Nuovo esercizio',group:'',load:'Peso',method:'lin',pct:0,n:1});
 const ns=p=>p.workouts.map(w=>({id:uid(),name:w.name,date:null,order:null,closed:false,ex:w.exercises.map(cpy)}));
-const newCycle=p=>S.cycles.unshift({id:uid(),planId:p.id,title:p.name,sessions:ns(p)});
+const newCycle=p=>{
+ const c={id:uid(),planId:p.id,title:p.name,sessions:ns(p)};
+ S.cycles.unshift(c);
+ p.activeCycleId=c.id;
+ return c;
+};
+const resumeCycle=c=>{
+ const p=S.plans.find(p=>p.id===c.planId);
+ if(!p)return;
+ S.plans.forEach(x=>x.active=x===p);
+ p.activeCycleId=c.id;
+ V.sel=(prv(c)||c.sessions[0])?.id||null;
+ V.tab='home';
+ V.plan=null;
+ save();
+ R();
+ scrollTo(0,0);
+};
 const ens=()=>{const p=act(),c=cur();if(p&&!c)newCycle(p);else if(p&&c&&!c.sessions.length&&p.workouts.length)c.sessions=ns(p)};
 const setGroup=e=>x=>e.method==='top'?x.t:e.method;
 const kgOf=(e,x)=>{if(Object.prototype.hasOwnProperty.call(x,'kg'))return x.kg;const group=setGroup(e)(x),first=e.sets.find(z=>setGroup(e)(z)===group);return first&&first!==x?kgOf(e,first):null};
@@ -348,7 +370,9 @@ editing&&h('button',{class:'b s sp',onclick:cancelEdit},'Annulla'),
 editing&&h('button',{class:'b a s sp',onclick:confirmEdit},'Conferma modifiche'))))
 };
 return h('main',{},hd('Storico',S.cycles.length+(S.cycles.length==1?' ciclo':' cicli'),null,settingsBtn()),!S.cycles.length&&h('div',{class:'c'},h('div',{class:'mu pad'},'Nessun allenamento registrato.')),
-S.cycles.map(c=>h('div',{class:'c histCycle'},h('div',{class:'r pad',style:'padding-bottom:2px'},h('div',{class:'sp'},h('h2',{},c.title),h('div',{class:'mu'},c.sessions.length+' allenamenti')),h('button',{class:'b s nop',onclick:()=>{const all=c.sessions.every(s=>V.ex[s.id]);c.sessions.forEach(s=>V.ex[s.id]=!all);R()}},'Espandi / comprimi'),h('button',{class:'b s nop',onclick:()=>ask('Spostare tutti gli allenamenti di questo ciclo nel cestino? Potrai recuperarli singolarmente per 30 giorni.',()=>{c.sessions.forEach(ss=>trash('session',ss,c.title+' — '+ss.name,{cycleId:c.id,planId:c.planId,title:c.title}));S.cycles=S.cycles.filter(x=>x!==c);save();R()})},'Elimina')),c.sessions.map(s=>sRow(c,s)))))
+S.cycles.map(c=>h('div',{class:'c histCycle'},h('div',{class:'r pad',style:'padding-bottom:2px'},h('div',{class:'sp'},h('h2',{},c.title),h('div',{class:'mu'},c.sessions.length+' allenamenti')),
+h('button',{class:'b s nop',disabled:!S.plans.some(p=>p.id===c.planId),onclick:()=>resumeCycle(c)},'Riprendi ciclo'),
+h('button',{class:'b s nop',onclick:()=>{const all=c.sessions.every(s=>V.ex[s.id]);c.sessions.forEach(s=>V.ex[s.id]=!all);R()}},'Espandi / comprimi'),h('button',{class:'b s nop',onclick:()=>ask('Spostare tutti gli allenamenti di questo ciclo nel cestino? Potrai recuperarli singolarmente per 30 giorni.',()=>{c.sessions.forEach(ss=>trash('session',ss,c.title+' — '+ss.name,{cycleId:c.id,planId:c.planId,title:c.title}));S.cycles=S.cycles.filter(x=>x!==c);save();R()})},'Elimina')),c.sessions.map(s=>sRow(c,s)))))
 }
 function prg(){const M={},add=(n,g)=>M[n.toLowerCase()]||(M[n.toLowerCase()]={n,g,r:[]});
 S.plans.forEach(p=>p.workouts.forEach(w=>w.exercises.forEach(e=>add(e.name,e.group))));
