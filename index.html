@@ -392,7 +392,7 @@ S.cycles.map(c=>h('div',{class:'c histCycle'},
   },'Elimina'),
   h('button',{
    type:'button',
-   style:'width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--tx);display:inline-flex;align-items:center;justify-content:center;flex:none',
+   style:'width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--tx);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:22px',
    title:c.sessions.every(s=>V.ex[s.id])?'Comprimi':'Espandi',
    'aria-label':c.sessions.every(s=>V.ex[s.id])?'Comprimi ciclo':'Espandi ciclo',
    onclick:()=>{
@@ -400,7 +400,7 @@ S.cycles.map(c=>h('div',{class:'c histCycle'},
     c.sessions.forEach(s=>V.ex[s.id]=!all);
     R();
    }
-  },ic(c.sessions.every(s=>V.ex[s.id])?'up':'down'))
+  },h('span',{style:'transform:scale(1.25);display:flex'},ic(c.sessions.every(s=>V.ex[s.id])?'up':'down')))
  ),
  c.sessions.map(s=>sRow(c,s))
 )))
