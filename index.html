@@ -389,15 +389,27 @@ R();
 },'Elimina'),
 h('button',{
 type:'button',
+class:'b s nop',
 'aria-label':c.sessions.every(s=>V.ex[s.id])?'Comprimi ciclo':'Espandi ciclo',
 title:c.sessions.every(s=>V.ex[s.id])?'Comprimi':'Espandi',
-style:'width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--tx);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:22px',
+style:'width:36px;height:36px;min-height:36px;padding:0;border:0;background:transparent;color:var(--tx);display:inline-flex;align-items:center;justify-content:center;flex:none',
 onclick:()=>{
 const all=c.sessions.every(s=>V.ex[s.id]);
 c.sessions.forEach(s=>V.ex[s.id]=!all);
 R();
 }
-},h('span',{style:'transform:scale(1.25);display:flex'},ic(c.sessions.every(s=>V.ex[s.id])?'up':'down')))
+},(()=>{
+const el=ic(c.sessions.every(s=>V.ex[s.id])?'up':'down');
+const svg=el.querySelector('svg');
+if(svg){
+svg.setAttribute('width','28');
+svg.setAttribute('height','28');
+svg.style.width='28px';
+svg.style.height='28px';
+svg.style.strokeWidth='2.5';
+}
+return el;
+})())
 ),
 c.sessions.map(s=>sRow(c,s))
 )))
