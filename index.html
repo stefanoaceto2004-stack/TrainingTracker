@@ -404,6 +404,7 @@ S.cycles.map(c=>h('div',{class:'c histCycle'},
  ),
  c.sessions.map(s=>sRow(c,s))
 )))
+}
 function prg(){const M={},add=(n,g)=>M[n.toLowerCase()]||(M[n.toLowerCase()]={n,g,r:[]});
 S.plans.forEach(p=>p.workouts.forEach(w=>w.exercises.forEach(e=>add(e.name,e.group))));
 S.cycles.forEach(c=>c.sessions.forEach(s=>s.ex.forEach(e=>{const o=add(e.name,e.group);if(filled({ex:[e]}))o.r.push({d:s.date,e})})));
