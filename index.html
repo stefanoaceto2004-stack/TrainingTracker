@@ -370,10 +370,40 @@ editing&&h('button',{class:'b s sp',onclick:cancelEdit},'Annulla'),
 editing&&h('button',{class:'b a s sp',onclick:confirmEdit},'Conferma modifiche'))))
 };
 return h('main',{},hd('Storico',S.cycles.length+(S.cycles.length==1?' ciclo':' cicli'),null,settingsBtn()),!S.cycles.length&&h('div',{class:'c'},h('div',{class:'mu pad'},'Nessun allenamento registrato.')),
-S.cycles.map(c=>h('div',{class:'c histCycle'},h('div',{class:'r pad',style:'padding-bottom:2px'},h('div',{class:'sp'},h('h2',{},c.title),h('div',{class:'mu'},c.sessions.length+' allenamenti')),
-h('button',{class:'b s nop',disabled:!S.plans.some(p=>p.id===c.planId),onclick:()=>resumeCycle(c)},'Riprendi ciclo'),
-h('button',{class:'b s nop',onclick:()=>{const all=c.sessions.every(s=>V.ex[s.id]);c.sessions.forEach(s=>V.ex[s.id]=!all);R()}},'Espandi / comprimi'),h('button',{class:'b s nop',onclick:()=>ask('Spostare tutti gli allenamenti di questo ciclo nel cestino? Potrai recuperarli singolarmente per 30 giorni.',()=>{c.sessions.forEach(ss=>trash('session',ss,c.title+' — '+ss.name,{cycleId:c.id,planId:c.planId,title:c.title}));S.cycles=S.cycles.filter(x=>x!==c);save();R()})},'Elimina')),c.sessions.map(s=>sRow(c,s)))))
-}
+S.cycles.map(c=>h('div',{class:'c histCycle'},
+ h('div',{class:'r pad',style:'padding-bottom:2px'},
+  h('div',{class:'sp'},
+   h('h2',{},c.title),
+   h('div',{class:'mu'},c.sessions.length+' allenamenti')
+  ),
+  h('button',{
+   class:'b s nop',
+   disabled:!S.plans.some(p=>p.id===c.planId),
+   onclick:()=>resumeCycle(c)
+  },'Apri ciclo'),
+  h('button',{
+   class:'b s nop',
+   onclick:()=>ask('Spostare tutti gli allenamenti di questo ciclo nel cestino? Potrai recuperarli singolarmente per 30 giorni.',()=>{
+    c.sessions.forEach(ss=>trash('session',ss,c.title+' — '+ss.name,{cycleId:c.id,planId:c.planId,title:c.title}));
+    S.cycles=S.cycles.filter(x=>x!==c);
+    save();
+    R();
+   })
+  },'Elimina'),
+  h('button',{
+   class:'b s nop',
+   style:'padding:6px;min-width:32px',
+   title:c.sessions.every(s=>V.ex[s.id])?'Comprimi':'Espandi',
+   'aria-label':c.sessions.every(s=>V.ex[s.id])?'Comprimi ciclo':'Espandi ciclo',
+   onclick:()=>{
+    const all=c.sessions.every(s=>V.ex[s.id]);
+    c.sessions.forEach(s=>V.ex[s.id]=!all);
+    R();
+   }
+  },h('i',{class:'ic '+(c.sessions.every(s=>V.ex[s.id])?'chevron-up':'chevron-down')}))
+ ),
+ c.sessions.map(s=>sRow(c,s))
+)))
 function prg(){const M={},add=(n,g)=>M[n.toLowerCase()]||(M[n.toLowerCase()]={n,g,r:[]});
 S.plans.forEach(p=>p.workouts.forEach(w=>w.exercises.forEach(e=>add(e.name,e.group))));
 S.cycles.forEach(c=>c.sessions.forEach(s=>s.ex.forEach(e=>{const o=add(e.name,e.group);if(filled({ex:[e]}))o.r.push({d:s.date,e})})));
