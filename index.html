@@ -391,8 +391,8 @@ S.cycles.map(c=>h('div',{class:'c histCycle'},
    })
   },'Elimina'),
   h('button',{
-   class:'b s nop',
-   style:'padding:6px;min-width:32px',
+   type:'button',
+   style:'width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--tx);display:inline-flex;align-items:center;justify-content:center;flex:none',
    title:c.sessions.every(s=>V.ex[s.id])?'Comprimi':'Espandi',
    'aria-label':c.sessions.every(s=>V.ex[s.id])?'Comprimi ciclo':'Espandi ciclo',
    onclick:()=>{
@@ -400,7 +400,7 @@ S.cycles.map(c=>h('div',{class:'c histCycle'},
     c.sessions.forEach(s=>V.ex[s.id]=!all);
     R();
    }
-  },h('i',{class:'ic '+(c.sessions.every(s=>V.ex[s.id])?'chevron-up':'chevron-down')}))
+  },ic(c.sessions.every(s=>V.ex[s.id])?'up':'down'))
  ),
  c.sessions.map(s=>sRow(c,s))
 )))
